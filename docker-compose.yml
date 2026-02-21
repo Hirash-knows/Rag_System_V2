@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+
+  nats:
+    image: nats:latest
+    container_name: nats-server
+    ports:
+      - "4222:4222"
+
+  backend:
+    build: ./backend
+    container_name: backend-service
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./images:/shared/images
+    environment:
+      - NATS_URL=nats://nats:4222
+    depends_on:
+      - nats
+
+  rag:
+    build: ./project_root_v2/project_root_v2
+    container_name: rag_service
+    environment:
+      - NATS_URL=nats://nats:4222
+    depends_on:
+      - nats
